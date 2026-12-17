@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trương Gia Hân — Sinh viên ngành Tài chính – Ngân hàng, lớp 25FB, Đại học Công nghệ Miền Đông</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#1E3A8A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 20% 20%, #e2e8f0 0%, #f1f5f9 45%, #e2e8f0 100%);
+      color: #0F172A;
+      min-height: 100vh;
+    }
+    /* Realistic iPhone 16 Pro Max Titanium Frame */
+    .iphone-chassis {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 880px;
+      max-height: 94vh;
+      border-radius: 56px;
+      padding: 12px;
+      background: linear-gradient(145deg, #52525b 0%, #27272a 35%, #3f3f46 70%, #18181b 100%);
+      box-shadow:
+        0 30px 70px -15px rgba(15, 23, 42, 0.35),
+        0 10px 25px -10px rgba(15, 23, 42, 0.2),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.22),
+        inset 0 0 0 4px #18181b;
+    }
+    /* Side Physical Buttons */
+    .btn-side {
+      position: absolute;
+      background: linear-gradient(180deg, #52525b, #27272a, #3f3f46);
+      border-radius: 4px;
+      box-shadow: inset 0 0 2px rgba(255,255,255,0.3);
+    }
+    .btn-action { left: -3px; top: 130px; width: 3px; height: 28px; }
+    .btn-vol-up { left: -3px; top: 180px; width: 3px; height: 54px; }
+    .btn-vol-down { left: -3px; top: 248px; width: 3px; height: 54px; }
+    .btn-power { right: -3px; top: 200px; width: 3px; height: 82px; }
+
+    /* Inner Screen */
+    .iphone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 44px;
+      background-color: #F1F5F9;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Custom subtle scrollbar inside screen */
+    .screen-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .screen-scroll::-webkit-scrollbar { display: none; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
+
+    /* Mobile fullscreen adaptation */
+    @media (max-width: 480px) {
+      body { padding: 0; background: #F1F5F9; }
+      .iphone-chassis {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+      }
+      .btn-side { display: none; }
+      .iphone-screen { border-radius: 0; }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-2 sm:p-5">
+
+  <!-- Toast Notification (No alert() used) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Studio Wrapper -->
+  <div class="w-full flex flex-col items-center justify-center">
+    <!-- iPhone 16 Pro Max Mockup -->
+    <div class="iphone-chassis">
+      <!-- Side Hardware Buttons -->
+      <div class="btn-side btn-action"></div>
+      <div class="btn-side btn-vol-up"></div>
+      <div class="btn-side btn-vol-down"></div>
+      <div class="btn-side btn-power"></div>
+
+      <!-- Inner Screen -->
+      <div class="iphone-screen">
+
+        <!-- iOS Status Bar + Dynamic Island -->
+        <div class="bg-white/95 backdrop-blur-md px-6 pt-3 pb-2 flex items-center justify-between text-[12px] font-bold text-slate-900 shrink-0 z-30 select-none">
+          <span id="status-time" class="tracking-tight w-12">08:30</span>
+          <!-- Dynamic Island -->
+          <div class="w-[104px] h-[28px] bg-black rounded-full flex items-center justify-end px-2.5 shadow-inner">
+            <div class="w-2.5 h-2.5 rounded-full bg-[#1e293b] border border-slate-700/70 flex items-center justify-center">
+              <div class="w-1 h-1 rounded-full bg-indigo-500/70"></div>
+            </div>
+          </div>
+          <!-- Signal / Wifi / Battery -->
+          <div class="flex items-center gap-1.5 w-14 justify-end">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M2 18h3v3H2v-3zm5-4h3v7H7v-7zm5-4h3v11h-3V10zm5-4h3v15h-3V6z"/></svg>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm-4.9-2.8a7 7 0 019.8 0l-1.4 1.4a5 5 0 00-7 0l-1.4-1.4zm-3.5-3.5a12 12 0 0116.8 0l-1.4 1.4a10 10 0 00-14 0l-1.4-1.4z"/></svg>
+            <div class="w-5 h-2.5 rounded-[3px] border border-slate-900 p-[1px] relative flex items-center">
+              <div class="h-full w-4/5 bg-emerald-600 rounded-[1px]"></div>
+              <div class="w-[1.5px] h-1 bg-slate-900 absolute -right-[2.5px] rounded-r-sm"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- App Header -->
+        <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 pb-3 pt-1 shrink-0 z-20">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-900 via-indigo-700 to-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm shrink-0">
+                GH
+              </div>
+              <div class="min-w-0">
+                <h1 class="text-[14px] font-extrabold text-navy-900 leading-tight truncate">Trương Gia Hân</h1>
+                <p class="text-[10.5px] text-slate-500 font-medium truncate">SV Tài chính – Ngân hàng • Lớp 25FB • MIT Uni.</p>
+              </div>
+            </div>
+            <input type="date" id="selected-date" value="2026-12-18" class="text-[10.5px] font-semibold text-navy-900 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none shrink-0" />
+          </div>
+        </header>
+
+        <!-- Scrollable App Body -->
+        <main class="flex-1 screen-scroll px-3.5 py-4 space-y-4 pb-24">
+
+          <!-- ==================== TAB 1: KẾ HOẠCH (WORKFLOW) ==================== -->
+          <section id="view-plan" class="animate-fade space-y-3.5">
+            <!-- Day Mode Switch -->
+            <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200/80">
+              <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button id="btn-mode-weekday" onclick="setDayMode('weekday')" class="py-1.5 px-2 rounded-lg text-[11.5px] font-bold transition-all bg-white text-navy-900 shadow-sm">
+                  Ngày thường
+                </button>
+                <button id="btn-mode-sunday" onclick="setDayMode('sunday')" class="py-1.5 px-2 rounded-lg text-[11.5px] font-bold transition-all text-slate-500 hover:text-slate-800">
+                  Chủ Nhật (2–2.5h)
+                </button>
+              </div>
+              <div class="flex items-center justify-between px-1.5 pt-2">
+                <span class="text-[10.5px] font-medium text-slate-500">Không time-blocking cứng nhắc</span>
+                <span id="plan-total-badge" class="text-[10.5px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">Dự kiến: 4.75h</span>
+              </div>
+            </div>
+
+            <!-- Workflow Roadmap -->
+            <div class="flex flex-col items-stretch">
+
+              <!-- ƯU TIÊN 1 -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 border-l-4 border-l-navy-900 p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-[11px] font-extrabold flex items-center justify-center">1</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wide text-navy-900">Ưu tiên 1 • Trong trường</span>
+                  </div>
+                  <div class="flex items-center gap-1 bg-slate-100 rounded-lg px-2 py-0.5">
+                    <input type="number" step="0.25" min="0.5" max="5" id="p1-planned" onchange="syncPlannedHours()" class="w-11 bg-transparent text-[11.5px] font-extrabold text-navy-900 text-center focus:outline-none">
+                    <span class="text-[10px] text-slate-500 font-semibold">giờ</span>
+                  </div>
+                </div>
+                <select id="p1-subject" onchange="saveState()" class="w-full text-[12px] font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 mb-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900">
+                  <option value="Thị trường Tài chính & ĐCTC">Thị trường Tài chính &amp; ĐCTC (Chiều T6 • A.101)</option>
+                  <option value="Toán dành cho KT & QT">Toán dành cho KT &amp; QT (Sáng T7 • A.003)</option>
+                  <option value="Nguyên lý kế toán">Nguyên lý kế toán</option>
+                  <option value="Thống kê trong kinh doanh">Thống kê trong kinh doanh</option>
+                </select>
+                <div class="space-y-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Hành động cụ thể (How-to)</label>
+                    <textarea id="p1-howto" rows="2" onchange="saveState()" class="w-full text-[11.5px] text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-navy-900 leading-relaxed"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-emerald-700 uppercase mb-0.5">KPI đầu ra xác thực</label>
+                    <textarea id="p1-kpi" rows="2" onchange="saveState()" class="w-full text-[11.5px] text-emerald-950 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-emerald-600 leading-relaxed"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Break Station 1 -->
+              <div class="flex flex-col items-center my-0.5">
+                <div class="w-0.5 h-3 bg-slate-300"></div>
+                <div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-full px-3 py-1 text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm">
+                  <span>☕</span>
+                  <span>Nghỉ giải lao 1 (10–15p): Uống nước, giãn cơ</span>
+                </div>
+                <div class="w-0.5 h-2.5 bg-slate-300"></div>
+                <svg class="w-3.5 h-3.5 text-slate-400 -mt-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+              </div>
+
+              <!-- ƯU TIÊN 2 -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 border-l-4 border-l-indigo-600 p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold flex items-center justify-center">2</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Ưu tiên 2 • Ngoài trường</span>
+                  </div>
+                  <div class="flex items-center gap-1 bg-indigo-50 rounded-lg px-2 py-0.5">
+                    <input type="number" step="0.25" min="0.25" max="4" id="p2-planned" onchange="syncPlannedHours()" class="w-11 bg-transparent text-[11.5px] font-extrabold text-indigo-900 text-center focus:outline-none">
+                    <span class="text-[10px] text-indigo-600 font-semibold">giờ</span>
+                  </div>
+                </div>
+                <h3 class="text-[12.5px] font-bold text-slate-900 mb-2">Tiếng Anh nền tảng &amp; chuyên ngành + Luyện nói</h3>
+                <div class="space-y-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Hành động cụ thể (How-to)</label>
+                    <textarea id="p2-howto" rows="2" onchange="saveState()" class="w-full text-[11.5px] text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-indigo-600 leading-relaxed"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-emerald-700 uppercase mb-0.5">KPI đầu ra xác thực</label>
+                    <textarea id="p2-kpi" rows="2" onchange="saveState()" class="w-full text-[11.5px] text-emerald-950 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-emerald-600 leading-relaxed"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Break Station 2 -->
+              <div class="flex flex-col items-center my-0.5">
+                <div class="w-0.5 h-3 bg-slate-300"></div>
+                <div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-full px-3 py-1 text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm">
+                  <span>🧘</span>
+                  <span>Nghỉ giải lao 2 (10–15p): Thả lỏng mắt, mở Excel</span>
+                </div>
+                <div class="w-0.5 h-2.5 bg-slate-300"></div>
+                <svg class="w-3.5 h-3.5 text-slate-400 -mt-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+              </div>
+
+              <!-- ƯU TIÊN 3 -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 border-l-4 border-l-emerald-600 p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center">3</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Ưu tiên 3 • Kỹ năng lõi</span>
+                  </div>
+                  <div class="flex items-center gap-1 bg-emerald-50 rounded-lg px-2 py-0.5">
+                    <input type="number" step="0.25" min="0.25" max="4" id="p3-planned" onchange="syncPlannedHours()" class="w-11 bg-transparent text-[11.5px] font-extrabold text-emerald-900 text-center focus:outline-none">
+                    <span class="text-[10px] text-emerald-700 font-semibold">giờ</span>
+                  </div>
+                </div>
+                <h3 class="text-[12.5px] font-bold text-slate-900 mb-2">Excel thực chiến / BCTC cơ bản / Power BI &amp; AI</h3>
+                <div class="space-y-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Hành động cụ thể (How-to)</label>
+                    <textarea id="p3-howto" rows="2" onchange="saveState()" class="w-full text-[11.5px] text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-emerald-600 leading-relaxed"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-emerald-700 uppercase mb-0.5">KPI đầu ra xác thực</label>
+                    <textarea id="p3-kpi" rows="2" onchange="saveState()" class="w-full text-[11.5px] text-emerald-950 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-emerald-600 leading-relaxed"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Arrow to Step 4 -->
+              <div class="flex flex-col items-center my-0.5">
+                <div class="w-0.5 h-4 bg-slate-300"></div>
+                <svg class="w-3.5 h-3.5 text-slate-400 -mt-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+              </div>
+
+              <!-- BƯỚC 4: RÀ SOÁT CUỐI NGÀY -->
+              <div class="bg-navy-900 text-white rounded-2xl p-3.5 shadow-md">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-white/15 text-white text-[11px] font-extrabold flex items-center justify-center">✓</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wide text-slate-200">Bước 4 • Cuối ngày (~15p)</span>
+                  </div>
+                  <span class="text-[10.5px] font-bold bg-white/10 px-2 py-0.5 rounded-lg text-slate-100">0.25 giờ</span>
+                </div>
+                <p class="text-[11.5px] text-slate-200 leading-relaxed mb-2.5">Rà soát KPI, đính kèm minh chứng và chuẩn bị đúng 1 môn ưu tiên cho ngày mai.</p>
+                <button onclick="switchTab('review')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[12px] font-bold transition-colors">
+                  Mở tab Tổng kết PDCA →
+                </button>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- ==================== TAB 2: TỔNG KẾT (PDCA REVIEW) ==================== -->
+          <section id="view-review" class="hidden animate-fade space-y-3.5">
+            <!-- Summary KPI Grid -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm">
+                <p class="text-[10px] font-bold uppercase text-slate-500">Giờ Thực tế / Dự kiến</p>
+                <p class="text-xl font-extrabold text-navy-900 mt-0.5">
+                  <span id="kpi-actual">0.00</span><span class="text-xs font-semibold text-slate-400"> / <span id="kpi-planned">0.00</span>h</span>
+                </p>
+                <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
+                  <div id="kpi-bar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-sm flex flex-col justify-between">
+                <p class="text-[10px] font-bold uppercase text-slate-500">Mục tiêu hoàn thành</p>
+                <div class="flex items-baseline justify-between mt-0.5">
+                  <span class="text-xl font-extrabold text-emerald-600"><span id="kpi-done">0</span>/3</span>
+                  <span id="kpi-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Đạt một phần</span>
+                </div>
+                <div class="flex gap-1 mt-2" id="kpi-dots">
+                  <span class="h-1.5 flex-1 rounded-full bg-slate-200"></span>
+                  <span class="h-1.5 flex-1 rounded-full bg-slate-200"></span>
+                  <span class="h-1.5 flex-1 rounded-full bg-slate-200"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step-by-step PDCA Cards -->
+            <div id="review-list" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Reflection Card -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-navy-900 mb-1">Khâu tốn giờ nhất hôm nay</label>
+                <textarea id="pdca-bottleneck" rows="2" onchange="saveState()" placeholder="VD: Dựng Pivot Table trên Excel mất thêm 20 phút..." class="w-full text-[11.5px] bg-slate-50 border border-slate-200 rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-navy-900"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-700 mb-1">Điểm điều chỉnh cho ngày mai</label>
+                <textarea id="pdca-adjustment" rows="2" onchange="saveState()" placeholder="VD: Chuẩn bị sẵn file dữ liệu trước giờ học..." class="w-full text-[11.5px] bg-slate-50 border border-slate-200 rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-emerald-600"></textarea>
+              </div>
+            </div>
+
+            <button onclick="saveDailyLog()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-navy-900 to-indigo-700 hover:opacity-95 text-white text-[13px] font-bold shadow-md transition-all">
+              Lưu báo cáo ngày vào Lịch sử
+            </button>
+          </section>
+
+          <!-- ==================== TAB 3: HỒ SƠ & LỊCH ==================== -->
+          <section id="view-profile" class="hidden animate-fade space-y-3.5">
+            <!-- Profile Hero -->
+            <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-indigo-800 text-white rounded-2xl p-4 shadow-md">
+              <div class="flex items-center gap-3 mb-2.5">
+                <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg shrink-0">GH</div>
+                <div>
+                  <h2 class="text-[15px] font-extrabold leading-tight">Trương Gia Hân</h2>
+                  <p class="text-[11px] text-indigo-100 font-medium">Ngành Tài chính – Ngân hàng • Lớp 25FB</p>
+                  <p class="text-[10.5px] text-slate-300">Đại học Công nghệ Miền Đông (MIT Uni.)</p>
+                </div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-2.5 text-[11px] text-slate-100 leading-relaxed border border-white/15">
+                <strong>Định hướng:</strong> Xây dựng nền tảng lõi đa hướng nghề nghiệp ngành Tài chính – Ngân hàng (không bó hẹp vào một chức danh duy nhất; còn ~1.5 năm học + 0.5 năm thực tập).
+              </div>
+            </div>
+
+            <!-- 3 Core Competency Layers -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm space-y-2.5">
+              <h3 class="text-[12.5px] font-extrabold text-navy-900">3 Lớp năng lực nền tảng lõi</h3>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <p class="text-[11.5px] font-bold text-navy-900">1. Chuyên môn lõi</p>
+                <p class="text-[11px] text-slate-600 mt-0.5">Đọc hiểu BCTC, Toán &amp; Thống kê ứng dụng, hiểu thị trường tài chính &amp; các định chế.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/70">
+                <p class="text-[11.5px] font-bold text-indigo-900">2. Công cụ bắt buộc</p>
+                <p class="text-[11px] text-indigo-800/90 mt-0.5">Excel thực chiến (hàm xử lý, Pivot Table, BCTC cơ bản), Tiếng Anh tài chính, Power BI / AI.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                <p class="text-[11.5px] font-bold text-emerald-900">3. Kỹ năng bước vào đời</p>
+                <p class="text-[11px] text-emerald-800/90 mt-0.5">Giải quyết vấn đề, thuyết trình số liệu mạch lạc, tự học &amp; quản trị tiến độ (PDCA).</p>
+              </div>
+            </div>
+
+            <!-- Fixed Schedule -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm space-y-2">
+              <h3 class="text-[12.5px] font-extrabold text-navy-900 mb-1">Thời khóa biểu cố định</h3>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/70">
+                <div>
+                  <p class="text-[11.5px] font-bold text-navy-900">Thị trường Tài chính &amp; ĐCTC</p>
+                  <p class="text-[10.5px] text-blue-700">Chiều T6 • 13:00–16:25 • A.101</p>
+                </div>
+                <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-white">Ưu tiên</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/70">
+                <div>
+                  <p class="text-[11.5px] font-bold text-navy-900">Toán cho KT &amp; QT</p>
+                  <p class="text-[10.5px] text-blue-700">Sáng T7 • 08:00–09:40 • A.003</p>
+                </div>
+                <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-white">Ưu tiên</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                <div>
+                  <p class="text-[11.5px] font-bold text-emerald-900">Nguyên lý kế toán &amp; Thống kê KD</p>
+                  <p class="text-[10.5px] text-emerald-700">Nhóm môn chuyên ngành tự học</p>
+                </div>
+                <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">Tự học</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100 border border-slate-200">
+                <div>
+                  <p class="text-[11.5px] font-bold text-slate-600">Tư tưởng Hồ Chí Minh</p>
+                  <p class="text-[10.5px] text-slate-500">Sáng T5 • 08:00–11:30 • A.204</p>
+                </div>
+                <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-slate-300 text-slate-700">Bỏ qua tự học</span>
+              </div>
+            </div>
+
+            <!-- Lifestyle Budget -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-900 leading-relaxed">
+              <strong>Quỹ sinh hoạt:</strong> Nghỉ trưa ~1 giờ; ăn uống &amp; thể thao chiều ~2 giờ (app KHÔNG đưa vào kế hoạch học tập).
+            </div>
+          </section>
+
+          <!-- ==================== TAB 4: LỊCH SỬ ==================== -->
+          <section id="view-history" class="hidden animate-fade space-y-3">
+            <div class="flex items-center justify-between px-0.5">
+              <h2 class="text-[13px] font-extrabold text-navy-900">Lịch sử báo cáo PDCA</h2>
+              <span id="history-count" class="text-[10.5px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">0 ngày</span>
+            </div>
+            <div id="history-list" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+        </main>
+
+        <!-- Fixed Bottom Navigation Bar (iOS Style) -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-slate-200/80 px-2 pt-2 pb-5 z-30">
+          <div class="grid grid-cols-4 gap-1">
+            <button onclick="switchTab('plan')" id="nav-plan" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-navy-900">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/></svg>
+              <span class="text-[10px] font-bold">Kế hoạch</span>
+            </button>
+            <button onclick="switchTab('review')" id="nav-review" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span class="text-[10px] font-semibold">Tổng kết</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+              <span class="text-[10px] font-semibold">Hồ sơ &amp; Lịch</span>
+            </button>
+            <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span class="text-[10px] font-semibold">Lịch sử</span>
+            </button>
+          </div>
+          <!-- Home Indicator Bar -->
+          <div class="w-32 h-1 bg-slate-900/20 rounded-full mx-auto mt-2.5"></div>
+        </nav>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STATE_KEY = 'tgh_iphone_tracker_state_v2';
+    const HISTORY_KEY = 'tgh_iphone_tracker_history_v2';
+
+    const defaultWeekday = {
+      p1: {
+        subject: 'Thị trường Tài chính & ĐCTC',
+        planned: 2.5,
+        howto: 'Hệ thống hóa lý thuyết trọng tâm và giải trọn bộ 10 bài tập tính toán không gián đoạn.',
+        kpi: 'Giải đúng ≥80% bộ bài tập (tối thiểu 8/10 câu).'
+      },
+      p2: {
+        planned: 1.0,
+        howto: 'Học 15 từ vựng tài chính cơ bản & luyện nói tóm tắt 60s–2 phút.',
+        kpi: 'Nói liền mạch 60s–2p không ngập ngừng, ghi âm nghe lại.'
+      },
+      p3: {
+        planned: 1.0,
+        howto: 'Thực hành hàm Excel, Pivot Table & đọc nhanh 1 BCTC cơ bản.',
+        kpi: 'Công thức Excel tự động, không lỗi #REF!/#VALUE!.'
+      },
+      p4: { planned: 0.25 }
+    };
+
+    const defaultSunday = {
+      p1: {
+        subject: 'Toán dành cho KT & QT',
+        planned: 1.0,
+        howto: 'Ôn nhẹ công thức và làm lại 3 bài tập mẫu giữ nhịp cuối tuần.',
+        kpi: 'Hoàn thành 3/3 bài không xem đáp án.'
+      },
+      p2: {
+        planned: 0.5,
+        howto: 'Nghe lại audio luyện nói trong tuần và nhẩm từ vựng.',
+        kpi: 'Nhớ nghĩa & phát âm ≥8/10 từ.'
+      },
+      p3: {
+        planned: 0.5,
+        howto: 'Rà soát lại file Excel thực hành trong tuần, chỉnh định dạng gọn gàng.',
+        kpi: 'File sạch đẹp, sẵn sàng lưu vào Portfolio.'
+      },
+      p4: { planned: 0.25 }
+    };
+
+    let state = {
+      date: '2026-12-18',
+      dayMode: 'weekday',
+      plan: JSON.parse(JSON.stringify(defaultWeekday)),
+      review: {
+        p1: { done: false, actual: 2.25, exception: '', files: [] },
+        p2: { done: false, actual: 1.0, exception: '', files: [] },
+        p3: { done: false, actual: 1.0, exception: '', files: [] },
+        p4: { done: false, actual: 0.25, exception: '', files: [] },
+        bottleneck: '',
+        adjustment: ''
+      }
+    };
+    let historyLogs = [];
+
+    function init() {
+      try {
+        const s = localStorage.getItem(STATE_KEY);
+        if (s) state = JSON.parse(s);
+        const h = localStorage.getItem(HISTORY_KEY);
+        if (h) historyLogs = JSON.parse(h);
+      } catch (e) {}
+
+      // Clock update
+      const updateClock = () => {
+        const d = new Date();
+        document.getElementById('status-time').textContent =
+          String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      };
+      updateClock();
+      setInterval(updateClock, 30000);
+
+      const dateEl = document.getElementById('selected-date');
+      dateEl.value = state.date;
+      dateEl.addEventListener('change', (e) => { state.date = e.target.value; saveState(); });
+
+      renderModeButtons();
+      renderPlan();
+      renderReview();
+      renderHistory();
+    }
+
+    function saveState() {
+      state.plan.p1.subject = document.getElementById('p1-subject').value;
+      state.plan.p1.planned = parseFloat(document.getElementById('p1-planned').value) || 0;
+      state.plan.p1.howto = document.getElementById('p1-howto').value;
+      state.plan.p1.kpi = document.getElementById('p1-kpi').value;
+
+      state.plan.p2.planned = parseFloat(document.getElementById('p2-planned').value) || 0;
+      state.plan.p2.howto = document.getElementById('p2-howto').value;
+      state.plan.p2.kpi = document.getElementById('p2-kpi').value;
+
+      state.plan.p3.planned = parseFloat(document.getElementById('p3-planned').value) || 0;
+      state.plan.p3.howto = document.getElementById('p3-howto').value;
+      state.plan.p3.kpi = document.getElementById('p3-kpi').value;
+
+      state.review.bottleneck = document.getElementById('pdca-bottleneck').value;
+      state.review.adjustment = document.getElementById('pdca-adjustment').value;
+
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      updatePlannedBadge();
+    }
+
+    function getPlannedTotal() {
+      return (parseFloat(state.plan.p1.planned) || 0)
+           + (parseFloat(state.plan.p2.planned) || 0)
+           + (parseFloat(state.plan.p3.planned) || 0)
+           + (parseFloat(state.plan.p4.planned) || 0.25);
+    }
+
+    function updatePlannedBadge() {
+      document.getElementById('plan-total-badge').textContent = `Dự kiến: ${getPlannedTotal().toFixed(2)}h`;
+    }
+
+    function setDayMode(mode) {
+      if (state.dayMode === mode) return;
+      state.dayMode = mode;
+      state.plan = JSON.parse(JSON.stringify(mode === 'sunday' ? defaultSunday : defaultWeekday));
+      renderModeButtons();
+      renderPlan();
+      renderReview();
+      saveState();
+      showToast(mode === 'sunday' ? 'Chế độ Chủ Nhật (2–2.5h học nhẹ)' : 'Chế độ Ngày thường');
+    }
+
+    function renderModeButtons() {
+      const w = document.getElementById('btn-mode-weekday');
+      const s = document.getElementById('btn-mode-sunday');
+      if (state.dayMode === 'weekday') {
+        w.className = 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold transition-all bg-white text-navy-900 shadow-sm';
+        s.className = 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold transition-all text-slate-500';
+      } else {
+        s.className = 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold transition-all bg-white text-amber-800 shadow-sm';
+        w.className = 'py-1.5 px-2 rounded-lg text-[11.5px] font-bold transition-all text-slate-500';
+      }
+    }
+
+    function renderPlan() {
+      document.getElementById('p1-subject').value = state.plan.p1.subject;
+      document.getElementById('p1-planned').value = state.plan.p1.planned;
+      document.getElementById('p1-howto').value = state.plan.p1.howto;
+      document.getElementById('p1-kpi').value = state.plan.p1.kpi;
+
+      document.getElementById('p2-planned').value = state.plan.p2.planned;
+      document.getElementById('p2-howto').value = state.plan.p2.howto;
+      document.getElementById('p2-kpi').value = state.plan.p2.kpi;
+
+      document.getElementById('p3-planned').value = state.plan.p3.planned;
+      document.getElementById('p3-howto').value = state.plan.p3.howto;
+      document.getElementById('p3-kpi').value = state.plan.p3.kpi;
+
+      document.getElementById('pdca-bottleneck').value = state.review.bottleneck || '';
+      document.getElementById('pdca-adjustment').value = state.review.adjustment || '';
+      updatePlannedBadge();
+    }
+
+    function syncPlannedHours() {
+      saveState();
+      renderReview();
+    }
+
+    function switchTab(tab) {
+      ['plan', 'review', 'profile', 'history'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${t}`);
+        btn.classList.remove('text-navy-900');
+        btn.classList.add('text-slate-400');
+      });
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      const active = document.getElementById(`nav-${tab}`);
+      active.classList.add('text-navy-900');
+      active.classList.remove('text-slate-400');
+      if (tab === 'review') renderReview();
+      if (tab === 'history') renderHistory();
+    }
+
+    function renderReview() {
+      const items = [
+        { k: 'p1', label: `Ưu tiên 1: ${state.plan.p1.subject}`, color: 'border-l-navy-900' },
+        { k: 'p2', label: 'Ưu tiên 2: Tiếng Anh & Luyện nói', color: 'border-l-indigo-600' },
+        { k: 'p3', label: 'Ưu tiên 3: Excel / BCTC / Power BI', color: 'border-l-emerald-600' },
+        { k: 'p4', label: 'Bước 4: Rà soát cuối ngày (~15p)', color: 'border-l-slate-600' },
+      ];
+      const container = document.getElementById('review-list');
+      container.innerHTML = items.map(it => {
+        const rev = state.review[it.k] || { done: false, actual: 0, exception: '', files: [] };
+        const planned = parseFloat(state.plan[it.k]?.planned) || 0.25;
+        const filesHtml = (rev.files || []).map((f, i) => f.data
+          ? `<div class="relative inline-block mr-1.5 mb-1">
+               <img src="${f.data}" class="w-10 h-10 object-cover rounded-lg border border-slate-200" alt="${f.name}">
+               <button onclick="removeFile('${it.k}',${i})" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] flex items-center justify-center">×</button>
+             </div>`
+          : `<span class="inline-flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-md px-2 py-0.5 text-[10px] mr-1 mb-1">
+               <span class="max-w-[120px] truncate">${f.name}</span>
+               <button onclick="removeFile('${it.k}',${i})" class="text-red-500 font-bold">×</button>
+             </span>`
+        ).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 border-l-4 ${it.color} p-3 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <label class="flex items-start gap-2 cursor-pointer flex-1">
+                <input type="checkbox" ${rev.done ? 'checked' : ''} onchange="toggleDone('${it.k}', this.checked)" class="w-4 h-4 mt-0.5 rounded border-slate-300 text-emerald-600">
+                <span class="text-[12px] font-bold text-slate-900 leading-snug">${it.label}</span>
+              </label>
+              <div class="flex items-center gap-1 bg-slate-100 rounded-lg px-1.5 py-0.5 shrink-0">
+                <input type="number" step="0.25" min="0" value="${rev.actual}" onchange="updateActual('${it.k}', this.value)" class="w-11 bg-transparent text-[11px] font-extrabold text-navy-900 text-center focus:outline-none">
+                <span class="text-[9.5px] text-slate-500">/ ${planned}h</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">${filesHtml}</div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[10.5px] font-bold cursor-pointer shrink-0">
+                <span>📎 Đính kèm</span>
+                <input type="file" multiple accept="image/*,video/*,audio/*,.xlsx,.xls,.pdf,.doc,.docx" class="hidden" onchange="uploadFiles('${it.k}', this.files)">
+              </label>
+              <input type="text" value="${(rev.exception || '').replace(/"/g, '&quot;')}" onchange="updateException('${it.k}', this.value)" placeholder="Ghi chú ngoại lệ..." class="flex-1 min-w-0 text-[10.5px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none">
+            </div>
+          </div>`;
+      }).join('');
+      updateKPIs();
+    }
+
+    function toggleDone(k, val) { state.review[k].done = val; saveState(); updateKPIs(); }
+    function updateActual(k, val) { state.review[k].actual = parseFloat(val) || 0; saveState(); updateKPIs(); }
+    function updateException(k, val) { state.review[k].exception = val; saveState(); }
+
+    function uploadFiles(k, fileList) {
+      Array.from(fileList || []).forEach(file => {
+        if (!state.review[k].files) state.review[k].files = [];
+        if (file.type.startsWith('image/') && file.size < 350000) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            state.review[k].files.push({ name: file.name, data: e.target.result });
+            saveState(); renderReview(); showToast('Đã đính kèm ảnh!');
+          };
+          reader.readAsDataURL(file);
+        } else {
+          state.review[k].files.push({ name: file.name, data: '' });
+          saveState(); renderReview(); showToast(`Đã đính kèm: ${file.name}`);
+        }
+      });
+    }
+
+    function removeFile(k, idx) {
+      state.review[k].files.splice(idx, 1);
+      saveState(); renderReview();
+    }
+
+    function updateKPIs() {
+      const planned = getPlannedTotal();
+      const actual = (parseFloat(state.review.p1.actual) || 0)
+                   + (parseFloat(state.review.p2.actual) || 0)
+                   + (parseFloat(state.review.p3.actual) || 0)
+                   + (parseFloat(state.review.p4.actual) || 0);
+      document.getElementById('kpi-planned').textContent = planned.toFixed(2);
+      document.getElementById('kpi-actual').textContent = actual.toFixed(2);
+      const pct = planned > 0 ? Math.min(100, Math.round((actual / planned) * 100)) : 0;
+      document.getElementById('kpi-bar').style.width = `${pct}%`;
+
+      const doneCount = [state.review.p1.done, state.review.p2.done, state.review.p3.done].filter(Boolean).length;
+      document.getElementById('kpi-done').textContent = doneCount;
+      const dots = document.getElementById('kpi-dots').children;
+      for (let i = 0; i < 3; i++) {
+        dots[i].className = `h-1.5 flex-1 rounded-full ${i < doneCount ? 'bg-emerald-500' : 'bg-slate-200'}`;
+      }
+      const badge = document.getElementById('kpi-status-badge');
+      if (doneCount === 3) {
+        badge.textContent = 'Đạt hoàn toàn';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      } else if (doneCount >= 1) {
+        badge.textContent = 'Đạt một phần';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      } else {
+        badge.textContent = 'Chưa đạt';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800';
+      }
+    }
+
+    function saveDailyLog() {
+      saveState();
+      const planned = getPlannedTotal();
+      const actual = (parseFloat(state.review.p1.actual) || 0)
+                   + (parseFloat(state.review.p2.actual) || 0)
+                   + (parseFloat(state.review.p3.actual) || 0)
+                   + (parseFloat(state.review.p4.actual) || 0);
+      const doneCount = [state.review.p1.done, state.review.p2.done, state.review.p3.done].filter(Boolean).length;
+      const fileCount = ['p1','p2','p3','p4'].reduce((s, k) => s + (state.review[k].files?.length || 0), 0);
+      const status = document.getElementById('kpi-status-badge').textContent;
+
+      const log = {
+        id: 'log-' + Date.now(),
+        date: state.date,
+        dayMode: state.dayMode,
+        planned, actual, doneCount, status, fileCount,
+        bottleneck: state.review.bottleneck || '—',
+        adjustment: state.review.adjustment || '—'
+      };
+      historyLogs = historyLogs.filter(x => x.date !== state.date);
+      historyLogs.unshift(log);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+      renderHistory();
+      showToast(`Đã lưu báo cáo ngày ${state.date}!`);
+    }
+
+    function deleteLog(id) {
+      historyLogs = historyLogs.filter(x => x.id !== id);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+      renderHistory();
+      showToast('Đã xóa bản ghi.');
+    }
+
+    function renderHistory() {
+      document.getElementById('history-count').textContent = `${historyLogs.length} ngày`;
+      const el = document.getElementById('history-list');
+      if (!historyLogs.length) {
+        el.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-[11.5px] text-slate-500">Chưa có báo cáo nào. Hãy bấm <strong>Lưu báo cáo ngày</strong> ở tab Tổng kết.</div>`;
+        return;
+      }
+      el.innerHTML = historyLogs.map(l => {
+        const cls = l.status === 'Đạt hoàn toàn'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (l.status === 'Đạt một phần' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800');
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[12.5px] font-extrabold text-navy-900">${l.date} <span class="text-[10px] font-semibold text-slate-500">• ${l.dayMode === 'sunday' ? 'Chủ Nhật' : 'Ngày thường'}</span></p>
+                <p class="text-[10.5px] text-slate-600">Thực tế: <strong>${l.actual.toFixed(2)}h</strong> / ${l.planned.toFixed(2)}h • 📎 ${l.fileCount} tệp</p>
+              </div>
+              <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full ${cls}">${l.doneCount}/3 • ${l.status}</span>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2 text-[10.5px] text-slate-700 space-y-0.5">
+              <p><strong>Khâu tốn giờ:</strong> ${l.bottleneck}</p>
+              <p><strong>Điều chỉnh mai:</strong> ${l.adjustment}</p>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="deleteLog('${l.id}')" class="text-[10.5px] font-bold text-red-600 hover:text-red-800">Xóa bản ghi</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const d = document.createElement('div');
+      d.className = 'bg-navy-900 text-white text-[12px] font-semibold px-3.5 py-2.5 rounded-xl shadow-lg animate-fade';
+      d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
